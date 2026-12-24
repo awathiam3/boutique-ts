@@ -3,6 +3,14 @@ import { formatPrix } from "./outils.ts";
 import type { Produit } from "./types.ts";
 import "./style.css";
 import { catalogue } from "./catalogue.ts";
+import type { LignePanier } from "./types";
+
+import {
+  ajouterAuPanier,
+  retirerDuPanier,
+  nombreArticles,
+  totalPanier,
+} from "./panier";
 
 console.log("La boutique démarre");
 console.log('catalogue');
@@ -53,3 +61,4 @@ function afficherCatalogue(): void {
   zoneCatalogue.replaceChildren(...catalogue.map(creerCarte));
 }
 afficherCatalogue();
+
