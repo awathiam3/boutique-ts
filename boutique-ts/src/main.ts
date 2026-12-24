@@ -1,17 +1,10 @@
 import { formatPrix } from "./outils.ts";
-// console.log(formatPrix(62000));
 import type { Produit } from "./types.ts";
 import "./style.css";
 import { catalogue } from "./catalogue.ts";
 import type { LignePanier } from "./types";
 let panier: LignePanier[] = [];
-// import {
-//   ajouterAuPanier,
-//   retirerDuPanier,
-//   nombreArticles,
-//   totalPanier,
-//   changerQuantite,
-// } from "./panier";
+
 import {
   ajouterAuPanier,
   retirerDuPanier,
@@ -20,8 +13,6 @@ import {
   changerQuantite
 } from "./panier.ts";
 
-console.log("La boutique démarre");
-console.log('catalogue');
 
                       // ===============
 function trouver<T extends HTMLElement>(selecteur: string): T {
