@@ -43,3 +43,16 @@ export function totalPanier(panier: LignePanier[]): number {
     0
   );
 }
+export function changerQuantite(
+  panier: LignePanier[],
+  id: number,
+  changement: number
+): LignePanier[] {
+  return panier
+    .map((ligne) =>
+      ligne.produit.id === id
+        ? { ...ligne, quantite: ligne.quantite + changement }
+        : ligne
+    )
+    .filter((ligne) => ligne.quantite > 0);
+}

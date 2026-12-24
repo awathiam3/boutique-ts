@@ -4,13 +4,21 @@ import type { Produit } from "./types.ts";
 import "./style.css";
 import { catalogue } from "./catalogue.ts";
 import type { LignePanier } from "./types";
-
+let panier: LignePanier[] = [];
+// import {
+//   ajouterAuPanier,
+//   retirerDuPanier,
+//   nombreArticles,
+//   totalPanier,
+//   changerQuantite,
+// } from "./panier";
 import {
   ajouterAuPanier,
   retirerDuPanier,
   nombreArticles,
   totalPanier,
-} from "./panier";
+  changerQuantite
+} from "./panier.ts";
 
 console.log("La boutique démarre");
 console.log('catalogue');
@@ -52,6 +60,10 @@ function creerCarte(produit: Produit): HTMLElement {
     bouton.textContent = "Épuisé";
     bouton.disabled = true;
   }
+  bouton.addEventListener("click", () => {
+    panier = ajouterAuPanier(panier, produit);
+    afficherPanier();
+  });
 
   article.append(titre, prix, bouton);
 
@@ -60,5 +72,54 @@ function creerCarte(produit: Produit): HTMLElement {
 function afficherCatalogue(): void {
   zoneCatalogue.replaceChildren(...catalogue.map(creerCarte));
 }
-afficherCatalogue();
 
+
+                        // ===============creerLignePanier==============
+function creerLignePanier(ligne: LignePanier): HTMLLIElement {
+    const li = document.createElement("li");
+
+    const texte = document.createElement("span");
+    texte.textContent = `${ligne.quantite} x ${ligne.produit.nom} : ${formatPrix(ligne.produit.prix * ligne.quantite)}`;
+
+    const boutonPlus = document.createElement("button");
+    boutonPlus.textContent = "+";
+
+    boutonPlus.addEventListener("click", () => {
+        panier = changerQuantite(panier, ligne.produit.id, 1);
+        afficherPanier();
+    });
+
+    const boutonMoins = document.createElement("button");
+    boutonMoins.textContent = "-";
+
+    boutonMoins.addEventListener("click", () => {
+        panier = changerQuantite(panier, ligne.produit.id, -1);
+        afficherPanier();
+    });
+
+    const boutonRetirer = document.createElement("button");
+    boutonRetirer.textContent = "Retirer";
+
+    boutonRetirer.addEventListener("click", () => {
+        panier = retirerDuPanier(panier, ligne.produit.id);
+        afficherPanier();
+    });
+
+    li.append(texte, boutonPlus, boutonMoins, boutonRetirer);
+
+    return li;
+}
+function afficherPanier(): void {
+  if (panier.length === 0) {
+    const message = document.createElement("li");
+    message.textContent = "Votre panier est vide";
+    listePanier.replaceChildren(message);
+  } else {
+    listePanier.replaceChildren(...panier.map(creerLignePanier));
+  }
+
+  zoneTotal.textContent = formatPrix(totalPanier(panier));
+  compteur.textContent = String(nombreArticles(panier));
+}
+afficherCatalogue();
+afficherPanier();
