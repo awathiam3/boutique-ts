@@ -1,10 +1,34 @@
 import type { Produit, LignePanier } from "./types";
 
             //  ===============function ajouterAuPanier==========
+// =============== quantiteDans ==============
+
+export function quantiteDans(
+  panier: LignePanier[],
+  idProduit: number
+): number {
+  return panier.reduce(
+    (total, ligne) =>
+      ligne.produit.id === idProduit
+        ? total + ligne.quantite
+        : total,
+    0
+  );
+}
+
+// =============== ajouterAuPanier ==============
+
 export function ajouterAuPanier(
   panier: LignePanier[],
   produit: Produit
 ): LignePanier[] {
+
+  const quantite = quantiteDans(panier, produit.id);
+
+  if (quantite >= produit.stock) {
+    return panier;
+  }
+
   const existe = panier.some(
     (ligne) => ligne.produit.id === produit.id
   );
