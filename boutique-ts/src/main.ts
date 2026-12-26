@@ -1,9 +1,17 @@
-import { formatPrix, trierProduits, estTri } from "./outils.ts";
+import {
+  formatPrix,
+  trierProduits,
+  estTri,
+  panierVersTexte,
+  texteVersPanier
+} from "./outils.ts";
 import type { Produit, Tri } from "./types.ts";
 import "./style.css";
 import { catalogue } from "./catalogue.ts";
 import type { LignePanier } from "./types";
-let panier: LignePanier[] = [];
+let panier: LignePanier[] = texteVersPanier(
+  localStorage.getItem("panier") ?? "[]"
+);
 let triActuel: Tri = "aucun";
 let codePromo = "";
 
@@ -198,6 +206,7 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
 }
 
 function afficherPanier(): void {
+  localStorage.setItem("panier", panierVersTexte(panier));
   const panierEstVide = panier.length === 0;
 
   messagePanierVide.hidden = !panierEstVide;

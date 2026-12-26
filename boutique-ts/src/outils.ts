@@ -1,4 +1,5 @@
-import type { Produit, Tri } from "./types";
+
+import type { Produit, Tri, LignePanier } from "./types";
 
 const formateur = new Intl.NumberFormat("fr-SN", {
   style: "currency",
@@ -37,4 +38,22 @@ export function estTri(valeur: string): valeur is Tri {
     "prix-decroissant",
     "nom",
   ].includes(valeur);
+}
+
+export function panierVersTexte(panier: LignePanier[]): string {
+  return JSON.stringify(panier);
+}
+
+export function texteVersPanier(texte: string): LignePanier[] {
+  try {
+    const panier = JSON.parse(texte);
+
+    if (!Array.isArray(panier)) {
+      return [];
+    }
+
+    return panier;
+  } catch {
+    return [];
+  }
 }
