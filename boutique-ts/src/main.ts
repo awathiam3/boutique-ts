@@ -28,6 +28,11 @@ const zoneCatalogue = trouver<HTMLDivElement>("#catalogue");
 const listePanier = trouver<HTMLUListElement>("#lignes-panier");
 const zoneTotal = trouver<HTMLElement>("#total");
 const compteur = trouver<HTMLSpanElement>("#compteur");
+const messagePanierVide = trouver<HTMLParagraphElement>(
+  "#message-panier-vide"
+);
+const boutonViderPanier = trouver<HTMLButtonElement>("#vider-panier");
+
 const champRecherche = trouver<HTMLInputElement>("#recherche");
 const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
 
@@ -126,10 +131,13 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
     return li;
 }
 function afficherPanier(): void {
-  if (panier.length === 0) {
-    const message = document.createElement("li");
-    message.textContent = "Votre panier est vide";
-    listePanier.replaceChildren(message);
+  const panierEstVide = panier.length === 0;
+
+  messagePanierVide.hidden = !panierEstVide;
+  boutonViderPanier.disabled = panierEstVide;
+
+  if (panierEstVide) {
+    listePanier.replaceChildren();
   } else {
     listePanier.replaceChildren(...panier.map(creerLignePanier));
   }
@@ -138,6 +146,14 @@ function afficherPanier(): void {
   compteur.textContent = String(nombreArticles(panier));
 }
 
+boutonViderPanier.addEventListener("click", () => {
+  const confirmation = confirm("Voulez-vous vraiment vider votre panier ?");
+
+  if (confirmation) {
+    panier = [];
+    afficherPanier();
+  }
+});
 champRecherche.addEventListener("input", afficherCatalogue);
 filtreCategorie.addEventListener("change", afficherCatalogue);
 
