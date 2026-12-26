@@ -67,15 +67,25 @@ export function totalPanier(panier: LignePanier[]): number {
     0
   );
 }
+
 export function changerQuantite(
   panier: LignePanier[],
   id: number,
-  changement: number
+  ecart: number
 ): LignePanier[] {
   return panier
     .map((ligne) =>
       ligne.produit.id === id
-        ? { ...ligne, quantite: ligne.quantite + changement }
+        ? {
+            ...ligne,
+            quantite: Math.max(
+              0,
+              Math.min(
+                ligne.quantite + ecart,
+                ligne.produit.stock
+              )
+            )
+          }
         : ligne
     )
     .filter((ligne) => ligne.quantite > 0);

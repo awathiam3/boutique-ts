@@ -120,40 +120,70 @@ function afficherCatalogue(): void {
 
 
                         // ===============creerLignePanier==============
+
 function creerLignePanier(ligne: LignePanier): HTMLLIElement {
-    const li = document.createElement("li");
+  const li = document.createElement("li");
 
-    const texte = document.createElement("span");
-    texte.textContent = `${ligne.quantite} x ${ligne.produit.nom} : ${formatPrix(ligne.produit.prix * ligne.quantite)}`;
+  // Bouton moins
+  const boutonMoins = document.createElement("button");
+  boutonMoins.type = "button";
+  boutonMoins.textContent = "-";
 
-    const boutonPlus = document.createElement("button");
-    boutonPlus.textContent = "+";
+  boutonMoins.addEventListener("click", () => {
+    panier = changerQuantite(panier, ligne.produit.id, -1);
+    afficherPanier();
+    afficherCatalogue();
+  });
 
-    boutonPlus.addEventListener("click", () => {
-        panier = changerQuantite(panier, ligne.produit.id, 1);
-        afficherPanier();
-    });
+  // Quantité
+  const quantite = document.createElement("span");
+  quantite.textContent = String(ligne.quantite);
 
-    const boutonMoins = document.createElement("button");
-    boutonMoins.textContent = "-";
+  // Bouton plus
+  const boutonPlus = document.createElement("button");
+  boutonPlus.type = "button";
+  boutonPlus.textContent = "+";
+  boutonPlus.disabled = ligne.quantite >= ligne.produit.stock;
 
-    boutonMoins.addEventListener("click", () => {
-        panier = changerQuantite(panier, ligne.produit.id, -1);
-        afficherPanier();
-    });
+  boutonPlus.addEventListener("click", () => {
+    panier = changerQuantite(panier, ligne.produit.id, 1);
+    afficherPanier();
+    afficherCatalogue();
+  });
 
-    const boutonRetirer = document.createElement("button");
-    boutonRetirer.textContent = "Retirer";
+  // Nom du produit
+  const nom = document.createElement("span");
+  nom.textContent = ligne.produit.nom;
 
-    boutonRetirer.addEventListener("click", () => {
-        panier = retirerDuPanier(panier, ligne.produit.id);
-        afficherPanier();
-    });
+  // Prix de la ligne
+  const prix = document.createElement("span");
+  prix.textContent = formatPrix(
+    ligne.produit.prix * ligne.quantite
+  );
 
-    li.append(texte, boutonPlus, boutonMoins, boutonRetirer);
+  // Bouton retirer
+  const boutonRetirer = document.createElement("button");
+  boutonRetirer.type = "button";
+  boutonRetirer.textContent = "Retirer";
 
-    return li;
+  boutonRetirer.addEventListener("click", () => {
+    panier = retirerDuPanier(panier, ligne.produit.id);
+    afficherPanier();
+    afficherCatalogue();
+  });
+
+  li.append(
+    boutonMoins,
+    quantite,
+    boutonPlus,
+    nom,
+    prix,
+    boutonRetirer
+  );
+
+  return li;
 }
+
 function afficherPanier(): void {
   const panierEstVide = panier.length === 0;
 
