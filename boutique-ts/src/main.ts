@@ -5,14 +5,18 @@ import { catalogue } from "./catalogue.ts";
 import type { LignePanier } from "./types";
 let panier: LignePanier[] = [];
 let triActuel: Tri = "aucun";
+let codePromo = "";
 
 import {
   ajouterAuPanier,
   retirerDuPanier,
   nombreArticles,
-  totalPanier,
   changerQuantite,
-  quantiteDans
+  quantiteDans,
+  codeValide,
+  resumeCommande,
+  CODE_PROMO,
+  TAUX_REMISE
 } from "./panier.ts";
 
                       // ===============
@@ -37,6 +41,19 @@ const boutonViderPanier = trouver<HTMLButtonElement>("#vider-panier");
 const champRecherche = trouver<HTMLInputElement>("#recherche");
 const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
 const filtreTri = trouver<HTMLSelectElement>("#tri");
+const formulairePromo = trouver<HTMLFormElement>(
+  "#formulaire-promo"
+);
+
+const champCodePromo = trouver<HTMLInputElement>("#code-promo");
+
+const messagePromo = trouver<HTMLParagraphElement>("#message-promo");
+
+const zoneSousTotal = trouver<HTMLElement>("#sous-total");
+
+const zoneRemise = trouver<HTMLElement>("#remise");
+
+const zoneLivraison = trouver<HTMLElement>("#livraison");
 
                       // ==============fonction creerCarte===========
 
@@ -192,7 +209,18 @@ function afficherPanier(): void {
     listePanier.replaceChildren(...panier.map(creerLignePanier));
   }
 
-  zoneTotal.textContent = formatPrix(totalPanier(panier));
+  const resume = resumeCommande(panier, codePromo);
+
+zoneSousTotal.textContent = formatPrix(resume.sousTotal);
+
+zoneRemise.textContent = formatPrix(resume.remise);
+
+zoneLivraison.textContent =
+  resume.livraison === 0
+    ? "Offerte"
+    : formatPrix(resume.livraison);
+
+zoneTotal.textContent = formatPrix(resume.total);
   compteur.textContent = String(nombreArticles(panier));
 }
 
@@ -213,6 +241,24 @@ filtreTri.addEventListener("change", () => {
     triActuel = valeur;
     afficherCatalogue();
   }
+});
+
+formulairePromo.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  const code = champCodePromo.value;
+
+  if (codeValide(code)) {
+    codePromo = code;
+
+    messagePromo.textContent =
+      `Code ${CODE_PROMO} appliqué : ${TAUX_REMISE} % de remise.`;
+  } else {
+    codePromo = "";
+    messagePromo.textContent = "Code inconnu.";
+  }
+
+  afficherPanier();
 });
 
 afficherCatalogue();
