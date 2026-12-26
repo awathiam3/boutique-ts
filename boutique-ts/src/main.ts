@@ -1,9 +1,10 @@
-import { formatPrix } from "./outils.ts";
-import type { Produit } from "./types.ts";
+import { formatPrix, trierProduits, estTri } from "./outils.ts";
+import type { Produit, Tri } from "./types.ts";
 import "./style.css";
 import { catalogue } from "./catalogue.ts";
 import type { LignePanier } from "./types";
 let panier: LignePanier[] = [];
+let triActuel: Tri = "aucun";
 
 import {
   ajouterAuPanier,
@@ -35,6 +36,7 @@ const boutonViderPanier = trouver<HTMLButtonElement>("#vider-panier");
 
 const champRecherche = trouver<HTMLInputElement>("#recherche");
 const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
+const filtreTri = trouver<HTMLSelectElement>("#tri");
 
                       // ==============fonction creerCarte===========
 
@@ -49,11 +51,9 @@ function creerCarte(produit: Produit): HTMLElement {
   prix.className = "prix";
   prix.textContent = formatPrix(produit.prix);
 
-  // Calcul du stock restant
   const quantite = quantiteDans(panier, produit.id);
   const reste = produit.stock - quantite;
 
-  // Affichage du stock
   const stock = document.createElement("p");
 
   if (produit.stock === 0) {
@@ -90,12 +90,11 @@ function creerCarte(produit: Produit): HTMLElement {
   return article;
 }
 
-
 function produitsAffiches(): Produit[] {
   const recherche = champRecherche.value.trim().toLowerCase();
   const categorie = filtreCategorie.value;
 
-  return catalogue.filter((produit) => {
+  const produits = catalogue.filter((produit) => {
     const correspondCategorie =
       categorie === "toutes" || produit.categorie === categorie;
 
@@ -104,7 +103,10 @@ function produitsAffiches(): Produit[] {
 
     return correspondCategorie && correspondRecherche;
   });
+
+  return trierProduits(produits, triActuel);
 }
+
 function afficherCatalogue(): void {
   const produits = produitsAffiches();
 
@@ -124,7 +126,6 @@ function afficherCatalogue(): void {
 function creerLignePanier(ligne: LignePanier): HTMLLIElement {
   const li = document.createElement("li");
 
-  // Bouton moins
   const boutonMoins = document.createElement("button");
   boutonMoins.type = "button";
   boutonMoins.textContent = "-";
@@ -135,11 +136,9 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
     afficherCatalogue();
   });
 
-  // Quantité
   const quantite = document.createElement("span");
   quantite.textContent = String(ligne.quantite);
 
-  // Bouton plus
   const boutonPlus = document.createElement("button");
   boutonPlus.type = "button";
   boutonPlus.textContent = "+";
@@ -151,17 +150,14 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
     afficherCatalogue();
   });
 
-  // Nom du produit
   const nom = document.createElement("span");
   nom.textContent = ligne.produit.nom;
 
-  // Prix de la ligne
   const prix = document.createElement("span");
   prix.textContent = formatPrix(
     ligne.produit.prix * ligne.quantite
   );
 
-  // Bouton retirer
   const boutonRetirer = document.createElement("button");
   boutonRetirer.type = "button";
   boutonRetirer.textContent = "Retirer";
@@ -210,6 +206,14 @@ boutonViderPanier.addEventListener("click", () => {
 });
 champRecherche.addEventListener("input", afficherCatalogue);
 filtreCategorie.addEventListener("change", afficherCatalogue);
+filtreTri.addEventListener("change", () => {
+  const valeur = filtreTri.value;
+
+  if (estTri(valeur)) {
+    triActuel = valeur;
+    afficherCatalogue();
+  }
+});
 
 afficherCatalogue();
 afficherPanier();
